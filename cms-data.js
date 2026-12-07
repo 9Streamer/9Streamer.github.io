@@ -92,21 +92,6 @@ window.CMS = {
       "owner": "enjy_tattoo"
     },
     {
-      "id": "DYU870sOSg4",
-      "title": "KVB VEGETAL FOOD",
-      "owner": "kvb_vegetalfood"
-    },
-    {
-      "id": "DYHrW6-tNjN",
-      "title": "KVB VEGETAL FOOD",
-      "owner": "kvb_vegetalfood"
-    },
-    {
-      "id": "DZx0cDsDTX2",
-      "title": "MAISON MAYOR",
-      "owner": "maison.mayor"
-    },
-    {
       "id": "Da3CXIWEyx-",
       "title": "MAISON MAYOR",
       "owner": "maison.mayor"
@@ -117,9 +102,24 @@ window.CMS = {
       "owner": "sushic_japanfood & agence_sitio"
     },
     {
+      "id": "DZx0cDsDTX2",
+      "title": "MAISON MAYOR",
+      "owner": "maison.mayor"
+    },
+    {
       "id": "DZ8COQBjxve",
       "title": "ZENO SUSHI",
       "owner": "zeno_sushi.gignac"
+    },
+    {
+      "id": "DYU870sOSg4",
+      "title": "KVB VEGETAL FOOD",
+      "owner": "kvb_vegetalfood"
+    },
+    {
+      "id": "DYHrW6-tNjN",
+      "title": "KVB VEGETAL FOOD",
+      "owner": "kvb_vegetalfood"
     }
   ],
   "scenes": [
