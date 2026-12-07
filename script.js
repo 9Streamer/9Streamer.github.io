@@ -23,11 +23,11 @@ function applyMotion() {
 }
 // Navigation et suivi de la section active.
 $('#year').textContent = new Date().getFullYear();
-const NAV_SCENES = window.CMS.scenes || [{"id": "vision", "title": "LE REGARD.", "description": "Une image commence avant le déclenchement.", "photo": "bar-1"}, {"id": "recits", "title": "LES PHOTOS.", "description": "Quatorze instants. Un regard qui se construit.", "photo": "beziers-1"}, {"id": "films", "title": "LES FILMS.", "description": "Le geste prend vie. Le récit trouve son rythme.", "photo": "beziers-3"}, {"id": "terrain", "title": "LE TERRAIN.", "description": "Béziers ↔ Montpellier. Les yeux ouverts.", "photo": "beziers-2"}, {"id": "atelier", "title": "LA FABRIQUE.", "description": "Observer. Cadrer. Assembler.", "photo": "chevalier"}, {"id": "contact", "title": "LA SUITE.", "description": "Chaque histoire commence par une rencontre.", "photo": "chat"}];
+const NAV_SCENES = window.tdkNavigation;
 const menu=$('.menu-toggle'),chapterMenu=$('#chapter-menu');let sceneIndex=0,sceneAnimating=false;
 function closeMenu(){if(chapterMenu.open)chapterMenu.close();}
-function updateScene(index){if(chapterMenu.open)playCue('step');sceneIndex=(index+NAV_SCENES.length)%NAV_SCENES.length;const scene=NAV_SCENES[sceneIndex];$('.scene-photo img').src=photoURL(scene.photo);$('.scene-photo img').alt='Photographie TDK — '+scene.title;$('.nav-atmosphere img').src=photoURL(scene.photo);$('.previous-scene img').src=photoURL(NAV_SCENES[(sceneIndex+5)%6].photo);$('.following-scene img').src=photoURL(NAV_SCENES[(sceneIndex+1)%6].photo);$('.scene-title').textContent=scene.title;$('.scene-description').textContent=scene.description;$('.scene-number').textContent='SÉQUENCE 0'+(sceneIndex+1)+' / '+NAV_SCENES.length;$('.scene-position').textContent='0'+(sceneIndex+1)+' — '+scene.title;$('.scene-enter').href='#'+scene.id;$$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scene)===sceneIndex)));if(motion&&chapterMenu.open){$('.scene-photo').animate([{opacity:.35,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'});$('.scene-editorial').animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});}}
-function openMenu(){const nearest=NAV_SCENES.map((s,i)=>({i,d:Math.abs($('#'+s.id).getBoundingClientRect().top)})).sort((a,b)=>a.d-b.d)[0];updateScene(nearest.i);chapterMenu.showModal();requestAnimationFrame(()=>{if(chapterMenu.open){$('.chapter-close').focus({preventScroll:true});chapterMenu.scrollTop=0;}});document.body.classList.add('modal-open');menu.setAttribute('aria-expanded','true');playCue('open');}
+function updateScene(index){if(chapterMenu.open)playCue('step');sceneIndex=(index+NAV_SCENES.length)%NAV_SCENES.length;const scene=NAV_SCENES[sceneIndex];$('.scene-photo img').src=photoURL(scene.photo);$('.scene-photo img').alt='Photographie TDK — '+scene.title;$('.nav-atmosphere img').src=photoURL(scene.photo);$('.previous-scene img').src=photoURL(NAV_SCENES[(sceneIndex+NAV_SCENES.length-1)%NAV_SCENES.length].photo);$('.following-scene img').src=photoURL(NAV_SCENES[(sceneIndex+1)%NAV_SCENES.length].photo);$('.scene-title').textContent=scene.title;$('.scene-description').textContent=scene.description;$('.scene-number').textContent='SÉQUENCE 0'+(sceneIndex+1)+' / '+NAV_SCENES.length;$('.scene-position').textContent='0'+(sceneIndex+1)+' — '+scene.title;$('.scene-enter').href='#'+scene.id;$$('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scene)===sceneIndex)));if(motion&&chapterMenu.open){$('.scene-photo').animate([{opacity:.35,transform:'scale(1.06)'},{opacity:1,transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'});$('.scene-editorial').animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});}}
+function openMenu(){if(!NAV_SCENES.length)return;const nearest=NAV_SCENES.map((s,i)=>({i,d:Math.abs($('#'+s.id).getBoundingClientRect().top)})).sort((a,b)=>a.d-b.d)[0];updateScene(nearest.i);chapterMenu.showModal();requestAnimationFrame(()=>{if(chapterMenu.open){$('.chapter-close').focus({preventScroll:true});chapterMenu.scrollTop=0;}});document.body.classList.add('modal-open');menu.setAttribute('aria-expanded','true');playCue('open');}
 menu.addEventListener('click',openMenu);$('.chapter-close').addEventListener('click',closeMenu);
 chapterMenu.addEventListener('close',()=>{document.body.classList.remove('modal-open');menu.setAttribute('aria-expanded','false');menu.focus({preventScroll:true});});
 $('.previous-scene').addEventListener('click',()=>updateScene(sceneIndex-1));$('.following-scene').addEventListener('click',()=>updateScene(sceneIndex+1));$$('[data-scene]').forEach(b=>b.addEventListener('click',()=>updateScene(Number(b.dataset.scene))));
@@ -67,7 +67,7 @@ chapterMenu.addEventListener('close',cancelSceneDrag);
 sceneWindow.addEventListener('dragstart',e=>e.preventDefault());
 sceneWindow.addEventListener('click',e=>{if(suppressSceneClick){e.preventDefault();e.stopImmediatePropagation();suppressSceneClick=false;}},true);
 $$('[data-scene-step]').forEach(b=>b.addEventListener('click',()=>updateScene(sceneIndex+Number(b.dataset.sceneStep))));
-$('.scene-enter').addEventListener('click',async e=>{e.preventDefault();if(sceneAnimating)return;sceneAnimating=true;const scene=NAV_SCENES[sceneIndex],wipe=$('.scene-transition');try{if(motion)await wipe.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:230,easing:'ease-in',fill:'forwards'}).finished;closeMenu();const target=$('#'+scene.id);target.scrollIntoView({behavior:'instant',block:'start'});history.replaceState(null,'','#'+scene.id);const heading=target.querySelector('h2')||target;heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});if(motion)await wipe.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished;}finally{wipe.getAnimations().forEach(a=>a.cancel());sceneAnimating=false;}});
+$('.scene-enter').addEventListener('click',async e=>{e.preventDefault();if(sceneAnimating)return;sceneAnimating=true;const scene=NAV_SCENES[sceneIndex],wipe=$('.scene-transition');try{if(motion)await wipe.animate([{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:230,easing:'ease-in',fill:'forwards'}).finished;closeMenu();const target=$('#'+scene.id);target.scrollIntoView({behavior:'instant',block:'start'});try{history.replaceState(null,'','#'+scene.id)}catch(_){}const heading=target.querySelector('h2')||target;heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true});if(motion)await wipe.animate([{transform:'scaleY(1)'},{transform:'scaleY(0)'}],{duration:400,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished;}finally{wipe.getAnimations().forEach(a=>a.cancel());sceneAnimating=false;}});
 // Révélations progressives. Le site reste entièrement visible sans JavaScript.
 if ('IntersectionObserver' in window && motion) {
   revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -83,11 +83,7 @@ if ('IntersectionObserver' in window) {
 }
 // Carnet : le défilement contrôle trois plans, les boutons restent accessibles.
 const field = $('.field-sequence'), fieldImages = $$('.field-image');
-const NOTES = [
-  {title:'S’ÉLOIGNER<br>DU <em>BRUIT.</em>', description:'Lever les yeux. Regarder entre les branches.<br>Retrouver la ville autrement.'},
-  {title:'SAISIR<br>LE <em>GESTE.</em>', description:'La lumière, les mains, le mouvement.<br>Observer une scène et choisir son instant.'},
-  {title:'GARDER<br>UNE <em>TRACE.</em>', description:'Trouver le rythme juste.<br>Faire durer quelque chose de ce qui passe.'}
-];
+const NOTES = window.tdkNotes;
 let fieldIndex = 0, fieldTop = 0, fieldTravel = 1;
 function setField(index) {
   if (index === fieldIndex) return;
@@ -95,7 +91,7 @@ function setField(index) {
   fieldImages.forEach((img, i) => img.classList.toggle('active', i === index));
   $('.field-title').innerHTML = NOTES[index].title; // Contenu statique de confiance.
   $('.field-description').innerHTML = NOTES[index].description;
-  $('.field-number').textContent = `NOTE 0${index+1} / ${PROJECTS.length}`;
+  $('.field-number').textContent = `NOTE ${String(index+1).padStart(2,'0')} / ${String(NOTES.length).padStart(2,'0')}`;
   $$('[data-step]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
   if(motion)$('.field-copy').animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:400});
 }
@@ -118,7 +114,7 @@ function updateScroll() {
     print.style.setProperty('--print-angle', `${-4 + progress * 8}deg`);
   }
   if (motion) {
-    if (y < innerHeight*1.5) $('.hero-media').style.setProperty('--hero-y',`${Math.min(y*.12,70)}px`);
+    if (y < innerHeight*1.5) $('.hero-media').style.setProperty('--hero-y',`${Math.min(y*(CMS.settings?.parallax??12)/100,140)}px`);
 
   }
 }
@@ -161,7 +157,7 @@ filters.forEach(button=>button.addEventListener('click',()=>{
 // Lecteur de projets : précédent/suivant, flèches clavier et Échap.
 const dialog=$('#project-dialog');let projectIndex=0,opener;
 let photoIndex=0;
-function showPhoto(index){const p=PROJECTS[projectIndex];photoIndex=(index+p.photos.length)%p.photos.length;$('#dialog-image').src=photoURL(p.photos[photoIndex]);$('#dialog-image').alt=p.place+' — photographie '+(photoIndex+1)+' / '+p.photos.length+' — @tdk.dk1';$('.photo-counter').textContent=String(photoIndex+1).padStart(2,'0')+' / '+String(p.photos.length).padStart(2,'0');$$('.photo-thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===photoIndex)));}
+function showPhoto(index){const p=PROJECTS[projectIndex];photoIndex=(index+p.photos.length)%p.photos.length;$('#dialog-image').src=photoURL(p.photos[photoIndex]);$('#dialog-image').alt=p.place+' — photographie '+(photoIndex+1)+' / '+p.photos.length+' — '+p.role;$('.photo-counter').textContent=String(photoIndex+1).padStart(2,'0')+' / '+String(p.photos.length).padStart(2,'0');$$('.photo-thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===photoIndex)));}
 function showProject(index){
  projectIndex=(index+PROJECTS.length)%PROJECTS.length;const p=PROJECTS[projectIndex];
  $('#dialog-title').textContent=p.title;$('#dialog-description').textContent=p.description;$('#dialog-note').textContent=p.note;$('#dialog-role').textContent=p.role;$('.dialog-type').textContent=p.type;$('.dialog-counter').textContent=`SÉRIE 0${projectIndex+1} / ${PROJECTS.length}`;
@@ -185,14 +181,20 @@ let ticks=0;setInterval(()=>{if(!motion||document.hidden||scrollY>innerHeight)re
 
 const REELS = window.CMS.reels;
 let screenIndex=0;
-$$('[data-screen]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.screen);if(index===screenIndex)return;screenIndex=index;const r=REELS[index];$$('[data-screen]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));$('.screen-number').textContent='PLAN 0'+(index+1)+' / '+REELS.length;$('.screen-owner').textContent='PUBLICATION : @'+r.owner;$('.screen-original').href='https://www.instagram.com/reel/'+r.id+'/';const iframe=document.createElement('iframe');iframe.src='https://www.instagram.com/reel/'+r.id+'/embed/';iframe.title='Publication Instagram — '+r.title+' — @'+r.owner;iframe.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';iframe.referrerPolicy='strict-origin-when-cross-origin';$('.screen-player').replaceChildren(iframe);if(motion)$('.screen-monitor').animate([{opacity:.6,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'});}));
+$$('[data-screen]').forEach(button=>button.addEventListener('click',()=>{
+ const index=Number(button.dataset.screen);
+ if(index===screenIndex)return;
+ screenIndex=index;
+ window.tdkFilm(index);
+ if(motion)$('.screen-monitor').animate([{opacity:.6,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'});
+}));
 // Fondu de chapitre au scroll et inclinaison légère des couvertures.
 if('IntersectionObserver' in window){const panels=new IntersectionObserver(entries=>entries.forEach(e=>{e.target.classList.toggle('on-stage',e.isIntersecting);}),{threshold:.15});$$('.atelier,.films,.contact,.manifesto').forEach(el=>panels.observe(el));}
 $$('.reel-launch').forEach(el=>{let raf=0;el.addEventListener('pointermove',e=>{if(!motion||!finePointer.matches)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{el.style.transform=`perspective(800px) rotateX(${-y*4}deg) rotateY(${x*4}deg)`;});});el.addEventListener('pointerleave',()=>{cancelAnimationFrame(raf);el.style.transform='';});});
 
 // Navigation périphérique : repères de lecture et passage au chapitre suivant.
-const SCENES=['accueil','vision','recits','films','terrain','atelier','contact'];
-const SCENE_LABELS=['OUVERTURE','LE REGARD','LES PHOTOS','LES FILMS','LE TERRAIN','LA FABRIQUE','LE CONTACT'];
+const SCENES=[...document.querySelectorAll('main>section[id]:not([hidden])')].map(s=>s.id);
+const SCENE_LABELS=SCENES.map(id=>NAV_SCENES.find(s=>s.id===id)?.label?.toUpperCase()||document.getElementById(id).dataset.label?.toUpperCase()||id.toUpperCase());
 if('IntersectionObserver' in window){const sceneObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(!e.isIntersecting)return;const i=SCENES.indexOf(e.target.id),next=i===SCENES.length-1?0:i+1;$('.next-scene').href='#'+SCENES[next];$('.next-caption').textContent=SCENE_LABELS[next];$('.next-arrow').innerHTML=next===0?'<svg class="da-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21V3M5 10l7-7 7 7"/></svg>':'<svg class="da-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M5 14l7 7 7-7"/></svg>';$$('[data-rail]').forEach(a=>{const active=a.dataset.rail===e.target.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});document.body.classList.toggle('light-scene',['vision','films','atelier','contact'].includes(e.target.id));}),{rootMargin:'-20% 0px -60% 0px'});SCENES.forEach(id=>sceneObserver.observe($('#'+id)));}
 
 // Molette : une impulsion par chapitre, sans bloquer le scroll de la page.
@@ -207,7 +209,7 @@ chapterMenu.addEventListener('wheel',e=>{
  if(Math.abs(wheelAmount)>45){updateScene(sceneIndex+(wheelAmount>0?1:-1));wheelAmount=0;wheelLock=now+750;}
 },{passive:false});
 // Sons générés localement : aucune piste distante, activation volontaire.
-let audioContext=null,soundEnabled=true,audioReady=false;
+let audioContext=null,soundEnabled=!window.TDK_EDIT && CMS.settings?.sound!==false,audioReady=false;
 // Le son commence activé à chaque nouvelle visite ; le bouton le coupe pour cette session.
 const soundButton=document.querySelector('.sound-toggle');
 function syncSoundButton(){
@@ -250,7 +252,7 @@ async function playCue(kind='click'){
  for(let i=0;i<n;i++)data[i]=Math.random()*2-1;
  const source=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),gain=audioContext.createGain();
  source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.7;
- gain.gain.setValueAtTime(0,t+delay);gain.gain.linearRampToValueAtTime(volume,t+delay+.002);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
+ gain.gain.setValueAtTime(0,t+delay);gain.gain.linearRampToValueAtTime(Math.max(.0001,volume*(CMS.settings?.volume??100)/100),t+delay+.002);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
  source.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);source.start(t+delay);source.stop(t+delay+duration);
  source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect();};
  }
@@ -277,7 +279,7 @@ menu.addEventListener('click',()=>{if(chapterMenu.open)chapterMenu.querySelector
 
 // Le parcours photographique constitue l’écran d’accueil à chaque arrivée.
 // Tout est initialisé avant l’ouverture ; aucun son sans activation volontaire.
-if(window.CMS.settings?.opening!==false){openMenu();updateScene(0);chapterMenu.querySelector('.navigator-top').append(experienceControls);}
+if(!window.TDK_EDIT && NAV_SCENES.length && window.CMS.settings?.opening!==false){openMenu();updateScene(0);chapterMenu.querySelector('.navigator-top').append(experienceControls);}
 
 // Cliquer le plan utilise la même transition que son lien ; un balayage ne l’ouvre pas.
 sceneWindow.addEventListener('click',e=>{if(e.target.closest('a,button'))return;if(suppressSceneClick){suppressSceneClick=false;return;}$('.scene-enter').click();});
@@ -285,9 +287,9 @@ sceneWindow.addEventListener('keydown',e=>{if(e.target===sceneWindow&&(e.key==='
 // Projection automatique du menu : un plan toutes les quatre secondes.
 // Son et défilement indépendants : seuls leurs boutons changent leur état.
 const autoButton=document.createElement('button');autoButton.type='button';autoButton.className='auto-scenes mono';
-let autoScenes=motion,autoTimer=null;
+let autoScenes=!window.TDK_EDIT && motion && CMS.settings?.auto!==false,autoTimer=null;
 function syncAutoScenes(){autoButton.textContent=autoScenes?'DÉFILEMENT AUTO : ON Ⅱ':'DÉFILEMENT AUTO : OFF ▶';autoButton.setAttribute('aria-label',autoScenes?'Mettre le défilement automatique en pause':'Reprendre le défilement automatique');autoButton.setAttribute('aria-pressed',String(autoScenes));}
-function scheduleAutoScenes(){clearTimeout(autoTimer);syncAutoScenes();if(!autoScenes||!chapterMenu.open||document.hidden)return;autoTimer=setTimeout(()=>{if(!autoScenes||!chapterMenu.open||document.hidden)return;if(!swipeStart&&!sceneAnimating)updateScene(sceneIndex+1);scheduleAutoScenes();},4000);}
+function scheduleAutoScenes(){clearTimeout(autoTimer);syncAutoScenes();if(!autoScenes||!chapterMenu.open||document.hidden)return;autoTimer=setTimeout(()=>{if(!autoScenes||!chapterMenu.open||document.hidden)return;if(!swipeStart&&!sceneAnimating)updateScene(sceneIndex+1);scheduleAutoScenes();},Math.max(1,Number(CMS.settings?.interval)||4)*1000);}
 function pauseAutoScenes(e){if(e&&autoButton.contains(e.target))return;autoScenes=false;clearTimeout(autoTimer);syncAutoScenes();}
 autoButton.addEventListener('click',()=>{autoScenes=!autoScenes;scheduleAutoScenes();});
 chapterMenu.querySelector('.navigator-controls').append(autoButton);
