@@ -139,10 +139,10 @@ window.CMS = {
     },
     {
       "id": "films",
-      "title": "LES FILMS.",
+      "title": "Productions vidéos",
       "description": "Le geste prend vie. Le récit trouve son rythme.",
       "photo": "beziers-3",
-      "label": "Les films"
+      "label": "Productions vidéos"
     },
     {
       "id": "terrain",
